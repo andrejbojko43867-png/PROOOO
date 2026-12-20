@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DARK REPORT — Отчёты | 13.01.2026</title>
+<style>
+/* ============================================================
+   1. ДИЗАЙН-ТОКЕНЫ (переменные)
+   ============================================================ */
+:root{
+  /* Палитра: чёрный + красный + кровь */
+  --c-black:      #050505;
+  --c-black-2:    #0a0a0a;
+  --c-black-3:    #111111;
+  --c-black-4:    #161616;
+  --c-black-5:    #1c1c1c;
+
+  --c-red:        #e10600;
+  --c-red-bright: #ff1a1a;
+  --c-red-dark:   #8a0000;
+  --c-blood:      #6b0000;
+  --c-blood-2:    #4a0000;
+  --c-blood-3:    #2e0000;
+
+  --c-text:       #e8e8e8;
+  --c-text-dim:   #9a9a9a;
+  --c-text-mute:  #6a6a6a;
+
+  --c-border:     #2a2a2a;
+  --c-border-red: #5a0000;
+
+  /* Типографика */
+  --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+  --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+
+  /* Размеры */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --gap: 1rem;
+  --gap-lg: 2rem;
+
+  /* Тени */
+  --shadow-red: 0 0 20px rgba(225, 6, 0, .25);
+  --shadow-black: 0 10px 30px rgba(0, 0, 0, .8);
+
+  /* Градиенты */
+  --grad-blood: linear-gradient(135deg, #2e0000 0%, #6b0000 50%, #8a0000 100%);
+  --grad-dark:  linear-gradient(180deg, #0a0a0a 0%, #050505 100%);
+  --grad-red:   linear-gradient(135deg, #e10600 0%, #8a0000 100%);
+}
+
+/* ============================================================
+   2. RESET / БАЗА
+   ============================================================ */
+*,*::before,*::after{ box-sizing: border-box; margin: 0; padding: 0; }
+
+html{ scroll-behavior: smooth; }
+
+body{
+  font-family: var(--font-main);
+  line-height: 1.5;
+  color: var(--c-text);
+  background: var(--c-black);
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(138,0,0,.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(107,0,0,.12) 0%, transparent 50%);
+  background-attachment: fixed;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection{ background: var(--c-red); color: #fff; }
+
+/* Скроллбар */
+::-webkit-scrollbar{ width: 10px; height: 10px; }
+::-webkit-scrollbar-track{ background: var(--c-black-2); }
+::-webkit-scrollbar-thumb{
+  background: var(--c-blood);
+  border-radius: 5px;
+  border: 2px solid var(--c-black-2);
+}
+::-webkit-scrollbar-thumb:hover{ background: var(--c-red); }
+
+a{ color: var(--c-red-bright); text-decoration: none; }
+a:hover{ text-decoration: underline; }
+
+/* ============================================================
+   3. УТИЛИТЫ (утилитарные классы)
+   ============================================================ */
+.u-flex{ display: flex; }
+.u-flex-col{ flex-direction: column; }
+.u-flex-wrap{ flex-wrap: wrap; }
+.u-items-center{ align-items: center; }
+.u-justify-between{ justify-content: space-between; }
+.u-gap{ gap: var(--gap); }
+.u-gap-sm{ gap: .5rem; }
+.u-gap-lg{ gap: var(--gap-lg); }
+.u-grow{ flex: 1; }
+.u-hidden{ display: none !important; }
+.u-text-center{ text-align: center; }
+.u-text-right{ text-align: right; }
+.u-text-dim{ color: var(--c-text-dim); }
+.u-text-mute{ color: var(--c-text-mute); }
+.u-mono{ font-family: var(--font-mono); }
+.u-nowrap{ white-space: nowrap; }
+.u-break{ word-break: break-word; overflow-wrap: anywhere; }
+.u-mt{ margin-top: var(--gap); }
+.u-mb{ margin-bottom: var(--gap); }
+.u-mt-lg{ margin-top: var(--gap-lg); }
+.u-mb-lg{ margin-bottom: var(--gap-lg); }
+.u-p{ padding: var(--gap); }
+.u-red{ color: var(--c-red-bright); }
+.u-blood{ color: var(--c-blood); }
+.u-bold{ font-weight: 600; }
+.u-upper{ text-transform: uppercase; letter-spacing: .05em; }
+.u-small{ font-size: .85rem; }
+.u-tiny{ font-size: .75rem; }
+
+/* ============================================================
+   4. КОМПОНЕНТЫ: КНОПКИ
+   ============================================================ */
+.btn{
+  display: inline-flex; align-items: center; gap: .5rem;
+  font: inherit; font-size: .9rem; font-weight: 500;
+  padding: .6rem 1.1rem;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-black-3);
+  color: var(--c-text);
+  cursor: pointer;
+  transition: all .18s ease;
+  white-space: nowrap;
+}
+.btn:hover{
+  background: var(--c-black-4);
+  border-color: var(--c-red-dark);
+  box-shadow: var(--shadow-red);
+}
+.btn:active{ transform: translateY(1px); }
+
+.btn--primary{
+  background: var(--grad-red);
+  border-color: var(--c-red);
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(225,6,0,.35);
+}
+.btn--primary:hover{
+  background: linear-gradient(135deg, #ff1a1a 0%, #a00000 100%);
+  box-shadow: 0 0 25px rgba(255,26,26,.5);
+}
+
+.btn--ghost{
+  background: transparent;
+  border-color: var(--c-border-red);
+  color: var(--c-red-bright);
+}
+.btn--ghost:hover{
+  background: rgba(225,6,0,.1);
+}
+
+.btn--sm{ padding: .35rem .7rem; font-size: .8rem; }
+.btn--icon{ padding: .5rem; }
+
+/* ============================================================
+   5. КОМПОНЕНТЫ: БЕЙДЖИ / ТЕГИ
+   ============================================================ */
+.badge{
+  display: inline-flex; align-items: center; gap: .3rem;
+  font-size: .72rem; font-weight: 600;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  background: var(--c-black-5);
+  color: var(--c-text-dim);
+  border: 1px solid var(--c-border);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.badge--red{
+  background: rgba(225,6,0,.15);
+  color: var(--c-red-bright);
+  border-color: var(--c-red-dark);
+}
+.badge--blood{
+  background: var(--grad-blood);
+  color: #ffb3b3;
+  border-color: var(--c-blood);
+}
+
+/* ============================================================
+   6. КОМПОНЕНТЫ: КАРТОЧКИ / БЛОКИ
+   ============================================================ */
+.card{
+  background: var(--c-black-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: var(--gap);
+  box-shadow: var(--shadow-black);
+  position: relative;
+  overflow: hidden;
+}
+.card::before{
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--grad-red);
+  opacity: .8;
+}
+.card--blood{
+  background: linear-gradient(180deg, #140000 0%, #0a0000 100%);
+  border-color: var(--c-border-red);
+}
+.card--glow{ box-shadow: var(--shadow-black), var(--shadow-red); }
+
+/* ============================================================
+   7. КОМПОНЕНТЫ: ЗАГОЛОВКИ СЕКЦИЙ
+   ============================================================ */
+.section-title{
+  display: flex; align-items: center; gap: .6rem;
+  font-size: 1.1rem; font-weight: 600;
+  color: var(--c-text);
+  margin-bottom: var(--gap);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.section-title::before{
+  content: '';
+  width: 4px; height: 1.2em;
+  background: var(--grad-red);
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--c-red);
+}
+.section-title .count{
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--c-red-bright);
+  background: rgba(225,6,0,.12);
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  border: 1px solid var(--c-red-dark);
+}
+
+/* ============================================================
+   8. ШАПКА САЙТА
+   ============================================================ */
+.site-header{
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(5,5,5,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--c-border-red);
+  box-shadow: 0 4px 20px rgba(0,0,0,.6);
+}
+.site-header__inner{
+  max-width: 1200px; margin: 0 auto;
+  padding: .8rem 1.5rem;
+  display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+}
+.logo{
+  display: flex; align-items: center; gap: .6rem;
+  font-weight: 800; font-size: 1.15rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+}
+.logo:hover{ text-decoration: none; }
+.logo__mark{
+  width: 34px; height: 34px;
+  display: grid; place-items: center;
+  background: var(--grad-red);
+  border-radius: 8px;
+  font-size: 1.1rem;
+  box-shadow: 0 0 15px rgba(225,6,0,.6);
+  animation: pulse-red 2.5s ease-in-out infinite;
+}
+@keyframes pulse-red{
+  0%,100%{ box-shadow: 0 0 15px rgba(225,6,0,.6); }
+  50%{ box-shadow: 0 0 28px rgba(255,26,26,.9); }
+}
+.logo__text em{ color: var(--c-red-bright); font-style: normal; }
+
+.site-nav{
+  display: flex; gap: .25rem; margin-left: auto; flex-wrap: wrap;
+}
+.site-nav a{
+  font-size: .88rem; font-weight: 500;
+  padding: .45rem .8rem;
+  border-radius: var(--radius-sm);
+  color: var(--c-text-dim);
+  text-decoration: none;
+  transition: all .15s;
+}
+.site-nav a:hover, .site-nav a.active{
+  color: #fff;
+  background: rgba(225,6,0,.15);
+  text-decoration: none;
+}
+
+.header-status{
+  display: flex; align-items: center; gap: .5rem;
+  font-size: .78rem; color: var(--c-text-dim);
+  padding: .35rem .7rem;
+  border: 1px solid var(--c-border);
+  border-radius: 999px;
+  background: var(--c-black-3);
+}
+.status-dot{
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--c-red-bright);
+  box-shadow: 0 0 8px var(--c-red-bright);
+  animation: blink 1.5s ease-in-out infinite;
+}
+@keyframes blink{ 0%,100%{ opacity: 1; } 50%{ opacity: .3; } }
+
+/* ============================================================
+   9. ОСНОВНОЙ КОНТЕЙНЕР
+   ============================================================ */
+.container{
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* ============================================================
+   10. ХЕРО / СТАТИСТИКА
+   ============================================================ */
+.hero{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--gap);
+  margin-bottom: var(--gap-lg);
+}
+.stat{
+  background: var(--c-black-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.stat:hover{
+  border-color: var(--c-red-dark);
+  box-shadow: var(--shadow-red);
+}
+.stat::after{
+  content: '';
+  position: absolute; right: -20px; bottom: -20px;
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(225,6,0,.18) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.stat__label{
+  font-size: .75rem; text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--c-text-mute);
+  margin-bottom: .3rem;
+}
+.stat__value{
+  font-size: 1.9rem; font-weight: 700;
+  color: #fff;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat__value em{ color: var(--c-red-bright); font-style: normal; }
+.stat__sub{ font-size: .78rem; color: var(--c-text-dim); margin-top: .25rem; }
+
+/* ============================================================
+   11. ВКЛАДКИ ОТЧЁТОВ
+   ============================================================ */
+.tabs{
+  display: flex; flex-wrap: wrap; gap: .5rem;
+  padding: .5rem;
+  background: var(--c-black-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  margin-bottom: var(--gap-lg);
+}
+.tab{
+  font: inherit; font-size: .88rem; font-weight: 500;
+  padding: .55rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-text-dim);
+  cursor: pointer;
+  transition: all .15s;
+  display: inline-flex; align-items: center; gap: .45rem;
+}
+.tab:hover{
+  color: var(--c-text);
+  background: var(--c-black-4);
+}
+.tab.active{
+  background: var(--grad-red);
+  color: #fff;
+  border-color: var(--c-red);
+  box-shadow: 0 4px 15px rgba(225,6,0,.35);
+}
+.tab .tab__count{
+  font-size: .72rem;
+  padding: .1rem .45rem;
+  border-radius: 999px;
+  background: rgba(0,0,0,.35);
+  color: inherit;
+}
+.tab.active .tab__count{ background: rgba(0,0,0,.3); }
+
+/* ============================================================
+   12. ПАНЕЛЬ ОТЧЁТА
+   ============================================================ */
+.report{ display: none; }
+.report.active{ display: block; animation: fade-in .25s ease; }
+@keyframes fade-in{
+  from{ opacity: 0; transform: translateY(6px); }
+  to{ opacity: 1; transform: translateY(0); }
+}
+
+.report__head{
+  display: flex; flex-wrap: wrap; align-items: center; gap: .8rem;
+  padding: .9rem 1.1rem;
+  background: var(--grad-blood);
+  border: 1px solid var(--c-border-red);
+  border-radius: var(--radius);
+  margin-bottom: var(--gap);
+  position: relative;
+  overflow: hidden;
+}
+.report__head::before{
+  content: '';
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 12px,
+    rgba(0,0,0,.12) 12px 24px
+  );
+  pointer-events: none;
+}
+.report__head h2{
+  font-size: 1.05rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: #fff;
+  position: relative;
+}
+.report__meta{
+  display: flex; gap: .8rem; flex-wrap: wrap;
+  font-size: .78rem; color: #ffb3b3;
+  position: relative;
+  margin-left: auto;
+}
+.report__meta span{ display: inline-flex; align-items: center; gap: .3rem; }
+
+/* ============================================================
+   13. БЛОК ЗАПИСИ
+   ============================================================ */
+.result{
+  background: var(--c-black-2);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  margin-bottom: var(--gap);
+  overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+.result:hover{
+  border-color: var(--c-red-dark);
+  box-shadow: 0 0 0 1px rgba(225,6,0,.15), var(--shadow-black);
+}
+
+.result__title{
+  display: flex; align-items: center; gap: .6rem;
+  padding: .7rem 1.1rem;
+  background: var(--c-black-3);
+  border-bottom: 1px solid var(--c-border);
+  font-weight: 600; font-size: .95rem;
+  color: var(--c-text);
+  cursor: pointer;
+  user-select: none;
+  transition: background .15s;
+}
+.result__title:hover{ background: var(--c-black-4); }
+.result__title::before{
+  content: '';
+  width: 3px; height: 1.1em;
+  background: var(--c-red);
+  border-radius: 2px;
+  box-shadow: 0 0 6px var(--c-red);
+}
+.result__title .result__num{
+  color: var(--c-red-bright);
+  font-family: var(--font-mono);
+  font-size: .85rem;
+}
+.result__title .result__toggle{
+  margin-left: auto;
+  font-size: .75rem;
+  color: var(--c-text-mute);
+  transition: transform .2s;
+}
+.result.collapsed .result__toggle{ transform: rotate(-90deg); }
+.result.collapsed .data-table{ display: none; }
+
+/* ============================================================
+   14. ТАБЛИЦА ДАННЫХ
+   ============================================================ */
+.data-table{
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .88rem;
+}
+.data-table tr{
+  border-bottom: 1px solid var(--c-border);
+}
+.data-table tr:last-child{ border-bottom: none; }
+.data-table tr:nth-child(even){ background: rgba(255,255,255,.02); }
+.data-table tr:hover{ background: rgba(225,6,0,.06); }
+
+.data-table td{
+  padding: .55rem .9rem;
+  vertical-align: top;
+}
+
+.key{
+  width: 32%;
+  font-weight: 500;
+  color: var(--c-text-dim);
+  font-size: .82rem;
+}
+.value{
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  color: var(--c-text);
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.value--red{ color: var(--c-red-bright); }
+.value--mute{ color: var(--c-text-mute); }
+
+/* ============================================================
+   15. ПОИСК
+   ============================================================ */
+.search{
+  display: flex; align-items: center; gap: .6rem;
+  background: var(--c-black-3);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  padding: .45rem .8rem;
+  margin-bottom: var(--gap);
+  transition: border-color .2s, box-shadow .2s;
+}
+.search:focus-within{
+  border-color: var(--c-red);
+  box-shadow: 0 0 0 3px rgba(225,6,0,.15);
+}
+.search__icon{ color: var(--c-text-mute); font-size: .95rem; }
+.search input{
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--c-text);
+  font: inherit;
+  font-size: .9rem;
+}
+.search input::placeholder{ color: var(--c-text-mute); }
+.search__clear{
+  background: none; border: none; cursor: pointer;
+  color: var(--c-text-mute); font-size: 1rem;
+  padding: 0 .2rem;
+}
+.search__clear:hover{ color: var(--c-red-bright); }
+
+/* ============================================================
+   16. ПОДВАЛ
+   ============================================================ */
+.site-footer{
+  margin-top: 3rem;
+  border-top: 1px solid var(--c-border-red);
+  background: var(--c-black-2);
+  padding: 1.5rem;
+  text-align: center;
+  font-size: .8rem;
+  color: var(--c-text-mute);
+}
+.site-footer .blood-line{
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--c-blood), var(--c-red), var(--c-blood), transparent);
+  margin-bottom: 1rem;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   17. АДАПТИВНОСТЬ
+   ============================================================ */
+@media (max-width: 720px){
+  .site-header__inner{ padding: .7rem 1rem; }
+  .site-nav{ order: 3; width: 100%; margin-left: 0; justify-content: center; }
+  .container{ padding: 1rem; }
+  .key{ width: 40%; }
+  .data-table{ font-size: .82rem; }
+  .data-table td{ padding: .45rem .6rem; }
+  .stat__value{ font-size: 1.5rem; }
+  .report__meta{ margin-left: 0; width: 100%; }
+}
+
+/* ============================================================
+   18. ПЕЧАТЬ
+   ============================================================ */
+@media print{
+  body{ background: #fff; color: #000; }
+  .site-header, .tabs, .search, .hero, .site-footer{ display: none !important; }
+  .report{ display: block !important; }
+  .result{ break-inside: avoid; border-color: #ccc; }
+  .card, .result{ box-shadow: none; }
+  .report__head{ background: #eee; color: #000; }
+  .value, .key{ color: #000; }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== ШАПКА ==================== -->
+<header class="site-header">
+  <div class="site-header__inner">
+    <a href="#" class="logo">
+      <span class="logo__mark">☠</span>
+      <span class="logo__text">DARK<em>REPORT</em></span>
+    </a>
+    <nav class="site-nav">
+      <a href="#overview" class="active">Обзор</a>
+      <a href="#reports">Отчёты</a>
+      <a href="#stats">Статистика</a>
+    </nav>
+    <div class="header-status">
+      <span class="status-dot"></span>
+      <span>13.01.2026 · 20:56</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== ХЕРО / СТАТИСТИКА ==================== -->
+  <section id="overview" class="hero">
+    <div class="stat">
+      <div class="stat__label">Всего записей</div>
+      <div class="stat__value"><em>39</em></div>
+      <div class="stat__sub">по 4 отчётам</div>
+    </div>
+    <div class="stat">
+      <div class="stat__label">Отчётов</div>
+      <div class="stat__value">4</div>
+      <div class="stat__sub">report_1 · 4 · 16 · 18</div>
+    </div>
+    <div class="stat">
+      <div class="stat__label">Уникальных телефонов</div>
+      <div class="stat__value">6</div>
+      <div class="stat__sub">в выборке</div>
+    </div>
+    <div class="stat">
+      <div class="stat__label">Источников</div>
+      <div class="stat__value"><em>12</em></div>
+      <div class="stat__sub">MFO / банки / БК</div>
+    </div>
+  </section>
+
+  <!-- ==================== ВКЛАДКИ ==================== -->
+  <section id="reports">
+    <div class="section-title">
+      Отчёты
+      <span class="count">4</span>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-target="r4">
+        report_4 <span class="tab__count">4</span>
+      </button>
+      <button class="tab" data-target="r1">
+        report_1 <span class="tab__count">1</span>
+      </button>
+      <button class="tab" data-target="r18">
+        report_18 <span class="tab__count">18</span>
+      </button>
+      <button class="tab" data-target="r16">
+        report_16 <span class="tab__count">16</span>
+      </button>
+    </div>
+
+    <!-- ============ report_4 ============ -->
+    <div id="r4" class="report active">
+      <div class="report__head">
+        <h2>report_4 — Аксенова Ирина Степановна</h2>
+        <div class="report__meta">
+          <span>📄 Записей: 4</span>
+          <span>🕒 13.01.2026 20:56</span>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="result__title">
+          <span class="result__num">#1</span> Запись 1
+          <span class="result__toggle">▾</span>
+        </div>
+        <table class="data-table">
+          <tr><td class="key">🆔ID</td><td class="value">1514711</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1979-09-28T21:00:00.000Z</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">mtsbank_2023</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Аксенова Ирина Степановна</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">233702981643</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title">
+          <span class="result__num">#2</span> Запись 2
+          <span class="result__toggle">▾</span>
+        </div>
+        <table class="data-table">
+          <tr><td class="key">citizenship_type</td><td class="value">0</td></tr>
+          <tr><td class="key">country_code</td><td class="value">0</td></tr>
+          <tr><td class="key">fss</td><td class="value">0</td></tr>
+          <tr><td class="key">ogrnip</td><td class="value">0</td></tr>
+          <tr><td class="key">okved_id</td><td class="value">0</td></tr>
+          <tr><td class="key">pfr</td><td class="value">0</td></tr>
+          <tr><td class="key">tax_office_id</td><td class="value">0</td></tr>
+          <tr><td class="key">updated_at_num</td><td class="value">0</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">egrul_2022</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Ирина</td></tr>
+          <tr><td class="key">👤Отчество</td><td class="value">Степановна</td></tr>
+          <tr><td class="key">👤Фамилия</td><td class="value">Аксенова</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">233702981643</td></tr>
+          <tr><td class="key">📊Статус</td><td class="value">0</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">2</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title">
+          <span class="result__num">#3</span> Запись 3
+          <span class="result__toggle">▾</span>
+        </div>
+        <table class="data-table">
+          <tr><td class="key">citizenship_type</td><td class="value">1</td></tr>
+          <tr><td class="key">country_code</td><td class="value">0</td></tr>
+          <tr><td class="key">fss</td><td class="value">0</td></tr>
+          <tr><td class="key">ogrnip</td><td class="value">322237500411082</td></tr>
+          <tr><td class="key">okved_id</td><td class="value">4216</td></tr>
+          <tr><td class="key">pfr</td><td class="value">33019106290</td></tr>
+          <tr><td class="key">tax_office_id</td><td class="value">2375</td></tr>
+          <tr><td class="key">updated_at_num</td><td class="value">11637</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">AKSENOVA.IRINA@BK.RU</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">egrul_2022</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Ирина</td></tr>
+          <tr><td class="key">👤Отчество</td><td class="value">Степановна</td></tr>
+          <tr><td class="key">👤Фамилия</td><td class="value">Аксенова</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">233702981643</td></tr>
+          <tr><td class="key">📊Статус</td><td class="value">0</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2022-11-17T21:00:00.000Z</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">2</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title">
+          <span class="result__num">#4</span> Запись 4
+          <span class="result__toggle">▾</span>
+        </div>
+        <table class="data-table">
+          <tr><td class="key">citizenship_type</td><td class="value">1</td></tr>
+          <tr><td class="key">country_code</td><td class="value">0</td></tr>
+          <tr><td class="key">end_date</td><td class="value">2022-12-13T21:00:00.000Z</td></tr>
+          <tr><td class="key">fss</td><td class="value">0</td></tr>
+          <tr><td class="key">ogrnip</td><td class="value">322237500411082</td></tr>
+          <tr><td class="key">okved_id</td><td class="value">4216</td></tr>
+          <tr><td class="key">pfr</td><td class="value">33019106290</td></tr>
+          <tr><td class="key">tax_office_id</td><td class="value">2375</td></tr>
+          <tr><td class="key">updated_at_num</td><td class="value">11662</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">AKSENOVA.IRINA@BK.RU</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">egrul_2022</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Ирина</td></tr>
+          <tr><td class="key">👤Отчество</td><td class="value">Степановна</td></tr>
+          <tr><td class="key">👤Фамилия</td><td class="value">Аксенова</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">233702981643</td></tr>
+          <tr><td class="key">📊Статус</td><td class="value value--red">201</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2022-11-17T21:00:00.000Z</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">2</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ report_1 ============ -->
+    <div id="r1" class="report">
+      <div class="report__head">
+        <h2>report_1 — Кегулихес Ольга Юрьевна</h2>
+        <div class="report__meta">
+          <span>📄 Записей: 1</span>
+          <span>🕒 13.01.2026 20:53</span>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="result__title">
+          <span class="result__num">#1</span> Запись 1
+          <span class="result__toggle">▾</span>
+        </div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">347375, Ростовская обл, Волгодонской р-н, г Волгодонск, ул Черникова, 28, кв. 23</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">347375, Ростовская обл, Волгодонской р-н, г Волгодонск, ул Черникова, 28, кв. 23</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОР САНКТ-ПЕТЕРБУРГ</td></tr>
+          <tr><td class="key">family_income</td><td class="value">13750</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 6014 734545 Дата выдачи: 2015-03-11 Выдан: ОТДЕЛОМ УФМС РОССИИ ПО РОСТОВСКОЙ ОБЛ. В Г. ВОЛГОДОНСКЕ Код подразделения: 610-001</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">olgakegulikhes@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1970-01-18</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">olgakegulikhes@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">XXXXXXX-5582</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-06-17 05:53:11</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79996924516</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Женщина</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ report_18 ============ -->
+    <div id="r18" class="report">
+      <div class="report__head">
+        <h2>report_18 — Сводный отчёт</h2>
+        <div class="report__meta">
+          <span>📄 Записей: 18</span>
+          <span>🕒 13.01.2026 20:52</span>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#1</span> Запись 1 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">field_13</td><td class="value">759683787.1684788822</td></tr>
+          <tr><td class="key">password_hash</td><td class="value">$2y$10$Z1ukQI1321GlLuBJvsfosObspcY9X0BRtswIQU2zn7jt5FskT0sdS</td></tr>
+          <tr><td class="key">site</td><td class="value">site</td></tr>
+          <tr><td class="key">timestamp_val</td><td class="value">f</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">proverka_mfo2@mail.ru</td></tr>
+          <tr><td class="key">🆔ID Пользователя</td><td class="value">3466216</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">adengi_ru</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Ирина</td></tr>
+          <tr><td class="key">👤Отчество</td><td class="value">Степановна</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Аксенова Ирина Степановна</td></tr>
+          <tr><td class="key">👤Фамилия</td><td class="value">Аксенова</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🔄Обновлено</td><td class="value">2023-05-26 16:12:11</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#2</span> Запись 2 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.01.1970</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">10000</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Волгодонск, Ростовская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2000-01-01</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#3</span> Запись 3 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">11.11.1999</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Дебрякина Карина Александровна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">10000</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Москва</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2017-03-23</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#4</span> Запись 4 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.01.1970</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Ибрагимова Лилия Биктимировна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">10000</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Ростов-на-Дону, Ростовская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2019-05-21</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#5</span> Запись 5 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">21.10.1976</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Курбатов Артем Алексеевич</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">25000</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Ростов-на-Дону, Ростовская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2022-07-06</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#6</span> Запись 6 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.01.1970</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">7500</td></tr>
+          <tr><td class="key">📄Номер документа</td><td class="value">6014734545</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Ростов-на-Дону, Ростовская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2015-03-11</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#7</span> Запись 7 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">24.06.2000</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Курбатов Артем Алексеевич</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">1000</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2022-12-10</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#8</span> Запись 8 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">197701, г Санкт-Петербург, г Сестрорецк, ул Алексеевская, д 29</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">197701, г Санкт-Петербург, г Сестрорецк, ул Алексеевская, д 29</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">Г. ЛЕНИНГРАД</td></tr>
+          <tr><td class="key">family_income</td><td class="value">130000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Да</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2022-05-10 09:36:38</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 4005 708295 Дата выдачи: 2005-08-31 Выдан: УВД КУРОРТНОГО РАЙОНА САНКТ-ПЕТЕРБУРГА Код подразделения: 782-067</td></tr>
+          <tr><td class="key">work_address</td><td class="value">Ростовская обл, ст-ца Багаевская, ул Московская, зд 1Е</td></tr>
+          <tr><td class="key">work_place</td><td class="value">ООО "ИЗВОЗЧИК"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">Triverroleplay@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1985-07-16</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">Triverroleplay@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Курбатов Артём Алексеевич</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2022-05-05 00:47:44</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">72003147777</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79996842211</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#9</span> Запись 9 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">453211, Респ Башкортостан, Ишимбайский р-н, г Ишимбай, б-р З.Валиди, 3, кв. 56</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">453211, Респ Башкортостан, Ишимбайский р-н, г Ишимбай, б-р З.Валиди, 3, кв. 56</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОР. ИШИМБАЙ БАШКИРСКОЙ АССР</td></tr>
+          <tr><td class="key">family_income</td><td class="value">75000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Да</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2022-05-10 03:01:03</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 8012 645771 Дата выдачи: 2012-11-09 Выдан: ОТДЕЛЕНИЕМ УФМС РОССИИ ПО РЕСПУБЛИКЕ БАШКОРТОСТАН В ГОРОДЕ ИШИМБАЙ Код подразделения: 020-017</td></tr>
+          <tr><td class="key">work_address</td><td class="value">Советская ул., 52, Ишимбай, Россия</td></tr>
+          <tr><td class="key">work_place</td><td class="value">ООО "ЖЭУ-1"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">Vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1967-10-07</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">Vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Ибрагимова Лилия Биктимировна</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">4890494760667154</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2022-05-10 02:53:01</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">72003147777</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Женщина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#10</span> Запись 10 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🏫Источник</td><td class="value value--red">qzaem</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Екатерина</td></tr>
+          <tr><td class="key">👤Отчество</td><td class="value">Евгеньевна</td></tr>
+          <tr><td class="key">👤Фамилия</td><td class="value">Филатова</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">0</td></tr>
+          <tr><td class="key">📊Статус</td><td class="value">site_reg_personal</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#11</span> Запись 11 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">✉️Почта</td><td class="value">pupsik.mobile@mail.ru</td></tr>
+          <tr><td class="key">🆔ID</td><td class="value">56734423</td></tr>
+          <tr><td class="key">🆔ID арендатора</td><td class="value">1</td></tr>
+          <tr><td class="key">🆔ID регулируемого домена</td><td class="value">0</td></tr>
+          <tr><td class="key">🆔Хэш ID</td><td class="value">1030421</td></tr>
+          <tr><td class="key">🌍Страна</td><td class="value">ru</td></tr>
+          <tr><td class="key">🌐IP страны</td><td class="value">ru</td></tr>
+          <tr><td class="key">🌐Последний IP</td><td class="value">95.25.57.42</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1134785358664</td></tr>
+          <tr><td class="key">🎭Роль</td><td class="value">1</td></tr>
+          <tr><td class="key">🎰Тип БК</td><td class="value">1win</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">1win2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">1win</td></tr>
+          <tr><td class="key">💵Валюта</td><td class="value">RUB</td></tr>
+          <tr><td class="key">📈Активность</td><td class="value">0</td></tr>
+          <tr><td class="key">📝Время регистрации</td><td class="value">2023-12-31T03:09:21.000Z</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">+79034329463</td></tr>
+          <tr><td class="key">🔑Пароль</td><td class="value">9fd0f15c8e4e4bf29a1aa9a96b0aaefb4813b9877b0edcad74cd397647b7df86</td></tr>
+          <tr><td class="key">🔢Кол-во депозитов</td><td class="value">0</td></tr>
+          <tr><td class="key">🕒Время расчета депозитов</td><td class="value">2023-12-31T02:09:21.000Z</td></tr>
+          <tr><td class="key">🤝Ключ партнера</td><td class="value">zazabot</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#12</span> Запись 12 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🆔ID</td><td class="value">6027081</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1970-01-17T21:00:00.000Z</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">mtsbank_2023</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">614307207703</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#13</span> Запись 13 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🏫Источник</td><td class="value value--red">zaymer_ru</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Екатерина</td></tr>
+          <tr><td class="key">👤Отчество</td><td class="value">Евгеньевна</td></tr>
+          <tr><td class="key">👤Фамилия</td><td class="value">Филатова</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">0</td></tr>
+          <tr><td class="key">📊Статус</td><td class="value">site_reg_personal</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#14</span> Запись 14 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">avatar_url</td><td class="value">https://i7.photo.2gis.com/images/profile/30258560103147659_c06c.jpg</td></tr>
+          <tr><td class="key">profile_id</td><td class="value">1d5df227d57140a4a5d1a2bb21e53a9c</td></tr>
+          <tr><td class="key">🆔ID</td><td class="value">1180476</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">gis2025</td></tr>
+          <tr><td class="key">👤Полное имя</td><td class="value">VerTus</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">+79034329463</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#15</span> Запись 15 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">630039, Новосибирская обл, г Новосибирск, ул Журавлева, д 11А, кв. 28</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">630039, Новосибирская обл, г Новосибирск, ул Журавлева, д 11А, кв. 28</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">НОВОСИБИРСК</td></tr>
+          <tr><td class="key">family_income</td><td class="value">80000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2022-07-25 03:56:43</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 5009 729335 Дата выдачи: 2010-10-04 Выдан: ОТДЕЛОМ УФМС РОССИИ ПО НОВОСИБИРСКОЙ ОБЛ. В ОКТЯБРЬСКОМ РАЙОНЕ Код подразделения: 540-008</td></tr>
+          <tr><td class="key">work_address</td><td class="value">ул. Добролюбова, 16, Новосибирск</td></tr>
+          <tr><td class="key">work_place</td><td class="value">ООО "ПЯТЁРОЧКА"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">witakssvita@mail.ru</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1965-09-06</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">witakssvita@mail.ru</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Федотов Виталий Анатольевич</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2022-07-25 03:47:29</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79994816613</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">78005555505</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#16</span> Запись 16 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОРОД МОСКВА</td></tr>
+          <tr><td class="key">family_income</td><td class="value">23000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2023-06-18 19:09:32</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 4518 436401 Дата выдачи: 2018-01-25 Выдан: ГУ МВД РОССИИ ПО Г. МОСКВЕ Код подразделения: 770-065</td></tr>
+          <tr><td class="key">work_address</td><td class="value">г Москва, ул Черкизовская Б., д 3 к 1, помещ IX ком 4А</td></tr>
+          <tr><td class="key">work_place</td><td class="value">ООО "МАНКИ"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1997-08-25</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Ураев Владимир Михайлович</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">2200-28XXXXXX-1040</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-05-28 00:56:04</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">79525617667</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#17</span> Запись 17 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">347375, Ростовская обл, Волгодонской р-н, г Волгодонск, ул Черникова, 28, кв. 23</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">347375, Ростовская обл, Волгодонской р-н, г Волгодонск, ул Черникова, 28, кв. 23</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОР САНКТ-ПЕТЕРБУРГ</td></tr>
+          <tr><td class="key">family_income</td><td class="value">13750</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 6014 734545 Дата выдачи: 2015-03-11 Выдан: ОТДЕЛОМ УФМС РОССИИ ПО РОСТОВСКОЙ ОБЛ. В Г. ВОЛГОДОНСКЕ Код подразделения: 610-001</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">olgakegulikhes@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1970-01-18</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">olgakegulikhes@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">XXXXXXX-5582</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-06-17 05:53:11</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79996924516</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Женщина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#18</span> Запись 18 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">347375, Ростовская обл, г Волгодонск, ул Черникова, д 28, кв. 23</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">347375, Ростовская обл, г Волгодонск, ул Черникова, д 28, кв. 23</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОР. САНКТ-ПЕТЕРБУРГ</td></tr>
+          <tr><td class="key">family_income</td><td class="value">13750</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2023-07-07 16:06:12</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 6014 734545 Дата выдачи: 2015-03-11 Выдан: ОТДЕЛОМ УФМС РОССИИ ПО РОСТОВСКОЙ ОБЛ. В Г. ВОЛГОДОНСКЕ Код подразделения: 610-001</td></tr>
+          <tr><td class="key">work_address</td><td class="value">курчатова 7А</td></tr>
+          <tr><td class="key">work_place</td><td class="value">ООО "ЖЭК-2"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">Olgakegulikhes@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1970-01-18</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">Olgakegulikhes@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">2200-28XXXXXX-1647</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-06-18 19:10:54</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79996924516</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">78639256041</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Женщина</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ============ report_16 ============ -->
+    <div id="r16" class="report">
+      <div class="report__head">
+        <h2>report_16 — Сводный отчёт</h2>
+        <div class="report__meta">
+          <span>📄 Записей: 16</span>
+          <span>🕒 13.01.2026 20:52</span>
+        </div>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#1</span> Запись 1 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">field_13</td><td class="value">759683787.1684788822</td></tr>
+          <tr><td class="key">password_hash</td><td class="value">$2y$10$kVX0H.ICoIli4vrDpzvm9eqmaUywcODNHt7Zplo0j6trjHkRk/PAa</td></tr>
+          <tr><td class="key">site</td><td class="value">site</td></tr>
+          <tr><td class="key">timestamp_val</td><td class="value">f</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">olgakegulikhes@gmail.com</td></tr>
+          <tr><td class="key">🆔ID Пользователя</td><td class="value">3417685</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1970-01-18</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">adengi_ru</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Ольга</td></tr>
+          <tr><td class="key">👤Отчество</td><td class="value">Юрьевна</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">👤Фамилия</td><td class="value">Кегулихес</td></tr>
+          <tr><td class="key">📍Местоположение</td><td class="value">ГОР. САНКТ-ПЕТЕРБУРГ</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🔄Обновлено</td><td class="value">2023-05-22 23:55:29</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">female</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#2</span> Запись 2 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.01.1970</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">25000</td></tr>
+          <tr><td class="key">📄Номер документа</td><td class="value">6014734545</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Волгодонск, Ростовская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2013-03-11</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#3</span> Запись 3 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.01.1970</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">15000</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#4</span> Запись 4 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.01.1970</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">10000</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#5</span> Запись 5 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">01.01.1980</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">25000</td></tr>
+          <tr><td class="key">📄Номер документа</td><td class="value">6014734545</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Калач-на-Дону, Волгоградская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2015-03-11</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#6</span> Запись 6 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">11.11.1999</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Дебрякина Карина Александровна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">10000</td></tr>
+          <tr><td class="key">📄Номер документа</td><td class="value">6014734545</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Москва</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2016-01-29</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#7</span> Запись 7 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">25.08.1997</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Ураев Владимир Михайлович</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">7000</td></tr>
+          <tr><td class="key">📄Номер документа</td><td class="value">4518436401</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Москва</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2018-01-25</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#8</span> Запись 8 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.07.1986</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">10000</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Волгодонск, Ростовская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2006-12-19</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#9</span> Запись 9 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🎂Дата рождения</td><td class="value">18.07.1986</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">dengisrazy_ru2024</td></tr>
+          <tr><td class="key">👤Имя</td><td class="value">Кегулихес Ольга Юрьевна</td></tr>
+          <tr><td class="key">💰Сумма</td><td class="value">10000</td></tr>
+          <tr><td class="key">📄Номер документа</td><td class="value">6014734545</td></tr>
+          <tr><td class="key">📍Адрес</td><td class="value">Волгодонск, Ростовская область</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🗓️Дата выдачи паспорта</td><td class="value">2015-03-11</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#10</span> Запись 10 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОРОД МОСКВА</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2023-06-28 19:58:19</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Дата выдачи: 2018-01-25 Выдан: ГУ МВД РОССИИ ПО Г. МОСКВЕ Код подразделения: 770-065</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">uraev.vladimir@mail.ru</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1994-09-02</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">uraev.vladimir@mail.ru</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Ураев Владимир Михайлович</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-05-26 23:45:13</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#11</span> Запись 11 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОРОД МОСКВА</td></tr>
+          <tr><td class="key">family_income</td><td class="value">23000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2023-06-18 19:09:32</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 4518 436401 Дата выдачи: 2018-01-25 Выдан: ГУ МВД РОССИИ ПО Г. МОСКВЕ Код подразделения: 770-065</td></tr>
+          <tr><td class="key">work_address</td><td class="value">г Москва, ул Черкизовская Б., д 3 к 1, помещ IX ком 4А</td></tr>
+          <tr><td class="key">work_place</td><td class="value">ООО "МАНКИ"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1997-08-25</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Ураев Владимир Михайлович</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">2200-28XXXXXX-1040</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-05-28 00:56:04</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">79525617667</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#12</span> Запись 12 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">🆔ID</td><td class="value">1514711</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1979-09-28T21:00:00.000Z</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">mtsbank_2023</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Аксенова Ирина Степановна</td></tr>
+          <tr><td class="key">📄Инн</td><td class="value">233702981643</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79614351237</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#13</span> Запись 13 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">453211, Респ Башкортостан, Ишимбайский р-н, г Ишимбай, б-р З.Валиди, 3, кв. 56</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">453211, Респ Башкортостан, Ишимбайский р-н, г Ишимбай, б-р З.Валиди, 3, кв. 56</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОР. ИШИМБАЙ БАШКИРСКОЙ АССР</td></tr>
+          <tr><td class="key">family_income</td><td class="value">75000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Да</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2022-05-10 03:01:03</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 8012 645771 Дата выдачи: 2012-11-09 Выдан: ОТДЕЛЕНИЕМ УФМС РОССИИ ПО РЕСПУБЛИКЕ БАШКОРТОСТАН В ГОРОДЕ ИШИМБАЙ Код подразделения: 020-017</td></tr>
+          <tr><td class="key">work_address</td><td class="value">Советская ул., 52, Ишимбай, Россия</td></tr>
+          <tr><td class="key">work_place</td><td class="value">ООО "ЖЭУ-1"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">Vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1967-10-07</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">Vertusvttcorp@gmail.com</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Ибрагимова Лилия Биктимировна</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">4890494760667154</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2022-05-10 02:53:01</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79034329463</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">72003147777</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Женщина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#14</span> Запись 14 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">630039, Новосибирская обл, г Новосибирск, ул Журавлева, д 11А, кв. 28</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">630039, Новосибирская обл, г Новосибирск, ул Журавлева, д 11А, кв. 28</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОР. НОВОСИБИРСК</td></tr>
+          <tr><td class="key">family_income</td><td class="value">80000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2022-07-25 08:40:37</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 5009 729335 Дата выдачи: 2010-10-04 Выдан: ОТДЕЛОМ УФМС РОССИИ ПО НОВОСИБИРСКОЙ ОБЛ. В ОКТЯБРЬСКОМ РАЙОНЕ Код подразделения: 540-008</td></tr>
+          <tr><td class="key">work_address</td><td class="value">Добролюбова 16</td></tr>
+          <tr><td class="key">work_place</td><td class="value">Ооо "Пятёрочка"</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">witakssvita@mail.ru</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1965-09-06</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">witakssvita@mail.ru</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Федотов Виталий Анатольевич</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">2200290527717830</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2022-07-25 08:23:56</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79994816613</td></tr>
+          <tr><td class="key">📞Телефон 3</td><td class="value">78005555505</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#15</span> Запись 15 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">119634, г Москва, г Москва, Боровское шоссе, д 44 к 1, кв. 404</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОРОД МОСКВА</td></tr>
+          <tr><td class="key">family_income</td><td class="value">165000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2023-05-26 23:43:39</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 4518 436401 Дата выдачи: 2018-01-25 Выдан: ГУ МВД РОССИИ ПО Г. МОСКВЕ Код подразделения: 770-065</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">proverka_mfo@mail.ru</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1997-08-25</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">proverka_mfo@mail.ru</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Ураев Владимир Михайлович</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">2200-28XXXXXX-1040</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-05-25 11:04:15</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79094351070</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+
+      <div class="result">
+        <div class="result__title"><span class="result__num">#16</span> Запись 16 <span class="result__toggle">▾</span></div>
+        <table class="data-table">
+          <tr><td class="key">address_actual</td><td class="value">142062, Московская обл, г Домодедово, село Растуново, село Растуново, ул Мирная, д 10, кв. 45</td></tr>
+          <tr><td class="key">address_reg</td><td class="value">142062, Московская обл, г Домодедово, село Растуново, село Растуново, ул Мирная, д 10, кв. 45</td></tr>
+          <tr><td class="key">birth_place</td><td class="value">ГОР. ЧЕРНИГОВ УКРАИНА</td></tr>
+          <tr><td class="key">family_income</td><td class="value">15000</td></tr>
+          <tr><td class="key">is_pensioner</td><td class="value">Нет</td></tr>
+          <tr><td class="key">last_online</td><td class="value">2023-05-28 00:55:15</td></tr>
+          <tr><td class="key">passport_info</td><td class="value">Серия и номер: 4616 188095 Дата выдачи: 2016-04-04 Выдан: ТП № 1 ОУФМС РОССИИ ПО МОСКОВСКОЙ ОБЛ. ПО ГОРОДСКОМУ ОКРУГУ ДОМОДЕДОВО Код подразделения: 500-024</td></tr>
+          <tr><td class="key">✉️Почта</td><td class="value">Proverka_mfo@mail.ru</td></tr>
+          <tr><td class="key">🎂Дата рождения</td><td class="value">1971-01-22</td></tr>
+          <tr><td class="key">🏫Источник</td><td class="value value--red">oneclickmoney_ru_2024</td></tr>
+          <tr><td class="key">👤Логин</td><td class="value">Proverka_mfo@mail.ru</td></tr>
+          <tr><td class="key">👤ФИО</td><td class="value">Красюк Игорь Григорьевич</td></tr>
+          <tr><td class="key">💳Номер карты</td><td class="value">2200-70XXXXXX-8469</td></tr>
+          <tr><td class="key">📝Дата регистрации</td><td class="value">2023-05-26 11:43:57</td></tr>
+          <tr><td class="key">📞Телефон</td><td class="value">79094351070</td></tr>
+          <tr><td class="key">📞Телефон 4</td><td class="value">79614351237</td></tr>
+          <tr><td class="key">🚻Пол</td><td class="value">Мужчина</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== СТАТИСТИКА ==================== -->
+  <section id="stats" class="u-mt-lg">
+    <div class="section-title">
+      Статистика источников
+      <span class="count">12</span>
+    </div>
+    <div class="hero">
+      <div class="stat card--blood">
+        <div class="stat__label">oneclickmoney_ru_2024</div>
+        <div class="stat__value"><em>12</em></div>
+        <div class="stat__sub">записей</div>
+      </div>
+      <div class="stat card--blood">
+        <div class="stat__label">dengisrazy_ru2024</div>
+        <div class="stat__value"><em>15</em></div>
+        <div class="stat__sub">записей</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">mtsbank_2023</div>
+        <div class="stat__value">3</div>
+        <div class="stat__sub">записей</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">egrul_2022</div>
+        <div class="stat__value">2</div>
+        <div class="stat__sub">записей</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">adengi_ru</div>
+        <div class="stat__value">2</div>
+        <div class="stat__sub">записей</div>
+      </div>
+      <div class="stat">
+        <div class="stat__label">qzaem / zaymer_ru</div>
+        <div class="stat__value">2</div>
+        <div class="stat__sub">записей</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==================== ПОДВАЛ ==================== -->
+<footer class="site-footer">
+  <div class="blood-line"></div>
+  <p>DARK REPORT · 13.01.2026 · Все данные носят демонстрационный характер</p>
+  <p class="u-tiny u-mtext-mute u-mt" style="margin-top:.4rem; opacity:.7;">
+    ⚠ Файл 79614351237_13012026_203542.html содержит бинарные данные (base64) и не включён в отчёты
+  </p>
+</footer>
+
+<script>
+/* ============================================================
+   МОДУЛЬ: ВКЛАДКИ
+   ============================================================ */
+const Tabs = (() => {
+  const tabs = document.querySelectorAll('.tab');
+  const reports = document.querySelectorAll('.report');
+
+  function activate(id){
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.target === id));
+    reports.forEach(r => r.classList.toggle('active', r.id === id));
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      activate(tab.dataset.target);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  return { activate };
+})();
+
+/* ============================================================
+   МОДУЛЬ: СВОРАЧИВАНИЕ ЗАПИСЕЙ
+   ============================================================ */
+const Collapse = (() => {
+  document.querySelectorAll('.result__title').forEach(title => {
+    title.addEventListener('click', () => {
+      title.closest('.result').classList.toggle('collapsed');
+    });
+  });
+  return {};
+})();
+
+/* ============================================================
+   МОДУЛЬ: ПОИСК ПО ЗАПИСЯМ
+   ============================================================ */
+const Search = (() => {
+  // Вставляем строку поиска перед вкладками
+  const tabsEl = document.querySelector('.tabs');
+  const searchEl = document.createElement('div');
+  searchEl.className = 'search';
+  searchEl.innerHTML = `
+    <span class="search__icon">🔍</span>
+    <input type="text" placeholder="Поиск по всем отчётам: ФИО, телефон, ИНН, источник..." id="globalSearch">
+    <button class="search__clear" id="clearSearch" title="Очистить">✕</button>
+  `;
+  tabsEl.parentNode.insertBefore(searchEl, tabsEl);
+
+  const input = document.getElementById('globalSearch');
+  const clearBtn = document.getElementById('clearSearch');
+
+  function filter(){
+    const q = input.value.trim().toLowerCase();
+    const activeReport = document.querySelector('.report.active');
+    if (!activeReport) return;
+
+    activeReport.querySelectorAll('.result').forEach(res => {
+      const text = res.textContent.toLowerCase();
+      res.style.display = (!q || text.includes(q)) ? '' : 'none';
+    });
+  }
+
+  input.addEventListener('input', filter);
+  clearBtn.addEventListener('click', () => {
+    input.value = '';
+    filter();
+    input.focus();
+  });
+
+  // При переключении вкладки — сброс поиска
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      input.value = '';
+      document.querySelectorAll('.result').forEach(r => r.style.display = '');
+    });
+  });
+
+  return { filter };
+})();
+
+/* ============================================================
+   МОДУЛЬ: ПЛАВНАЯ ПРОКРУТКА НАВИГАЦИИ
+   ============================================================ */
+const Nav = (() => {
+  document.querySelectorAll('.site-nav a').forEach(link => {
+    link.addEventListener('click', (e) => {
+      const href = link.getAttribute('href');
+      if (href.startsWith('#')) {
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.querySelectorAll('.site-nav a').forEach(a => a.classList.remove('active'));
+        link.classList.add('active');
+      }
+    });
+  });
+  return {};
+})();
+
+/* ============================================================
+   МОДУЛЬ: АНИМАЦИЯ ПОЯВЛЕНИЯ
+   ============================================================ */
+const Reveal = (() => {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.05 });
+
+  document.querySelectorAll('.stat, .result').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(10px)';
+    el.style.transition = 'opacity .4s ease, transform .4s ease';
+    observer.observe(el);
+  });
+  return {};
+})();
+</script>
+</body>
+</html>
